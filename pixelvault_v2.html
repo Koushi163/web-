@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelVault — Mini Shutterstock Việt Nam</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d14;
+  --bg2: #111420;
+  --bg3: #181c2e;
+  --card: #1a1f33;
+  --border: rgba(255,255,255,.08);
+  --border2: rgba(255,255,255,.14);
+  --text: #eef0f8;
+  --muted: #7a82a0;
+  --accent: #6c63ff;
+  --accent2: #00d4aa;
+  --gold: #f5a623;
+  --red: #ff4d6d;
+  --green: #00c9a7;
+}
+[data-theme="light"] {
+  --bg: #f5f6fa;
+  --bg2: #eceef5;
+  --bg3: #e3e6f0;
+  --card: #ffffff;
+  --border: rgba(0,0,0,.08);
+  --border2: rgba(0,0,0,.14);
+  --text: #1a1d2e;
+  --muted: #6b7280;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; transition:background .3s,color .3s; }
+
+/* ── CUSTOM CURSOR ── */
+.cursor { width:12px;height:12px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .15s; }
+.cursor-ring { width:36px;height:36px;border:1.5px solid var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:all .2s; opacity:.5; }
+
+/* ── NAV ── */
+nav {
+  position:fixed;top:0;width:100%;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 48px;
+  background:rgba(11,13,20,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] nav { background:rgba(245,246,250,.9); }
+.logo { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer; }
+.nav-center { display:flex;gap:6px; }
+.nav-tab { padding:7px 18px;border-radius:30px;font-size:.85rem;cursor:pointer;transition:all .2s;border:1px solid transparent;color:var(--muted);background:none; font-family:'Outfit',sans-serif; }
+.nav-tab:hover,.nav-tab.active { background:var(--bg3);color:var(--text);border-color:var(--border2); }
+.nav-right { display:flex;align-items:center;gap:10px; }
+.theme-btn { width:36px;height:36px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s; }
+.theme-btn:hover { background:var(--card); }
+.btn-ghost { padding:7px 18px;border:1px solid var(--border2);border-radius:8px;background:transparent;color:var(--text);font-size:.85rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s; }
+.btn-ghost:hover { background:var(--bg3); }
+.btn-accent { padding:7px 18px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:.85rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s; }
+.btn-accent:hover { background:#5a52e0;transform:translateY(-1px); }
+
+/* ── PAGES ── */
+.page { display:none;padding-top:70px; }
+.page.active { display:block; }
+
+/* ── HERO ── */
+.hero { padding:80px 48px 60px;position:relative;overflow:hidden; }
+.hero::before { content:'';position:absolute;top:-200px;right:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(108,99,255,.12),transparent 70%);pointer-events:none; }
+.hero::after { content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(0,212,170,.08),transparent 70%);pointer-events:none; }
+.hero-inner { max-width:660px;position:relative;z-index:1; }
+.hero-badge { display:inline-flex;align-items:center;gap:8px;background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.3);padding:6px 16px;border-radius:30px;font-size:.78rem;color:#a09bff;letter-spacing:.8px;text-transform:uppercase;margin-bottom:24px; }
+.badge-dot { width:6px;height:6px;background:var(--accent2);border-radius:50%;animation:pulse 2s infinite; }
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1 { font-family:'Syne',sans-serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:800;line-height:1.1;margin-bottom:20px; }
+h1 .grad { background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+.hero-p { color:var(--muted);font-size:1rem;line-height:1.7;max-width:500px;margin-bottom:36px; }
+.hero-actions { display:flex;gap:12px;flex-wrap:wrap;margin-bottom:48px; }
+.btn-big { padding:13px 32px;border-radius:10px;font-size:.95rem;font-family:'Outfit',sans-serif;cursor:pointer;font-weight:500;transition:all .25s; }
+.btn-big.primary { background:var(--accent);color:#fff;border:none; }
+.btn-big.primary:hover { background:#5a52e0;transform:translateY(-2px); }
+.btn-big.outline { background:transparent;color:var(--text);border:1px solid var(--border2); }
+.btn-big.outline:hover { background:var(--bg3); }
+.hero-stats { display:flex;gap:40px; }
+.stat strong { font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;color:var(--accent2);display:block; }
+.stat span { font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px; }
+
+/* ── SEARCH ── */
+.search-wrap { padding:40px 48px; }
+.search-inner { max-width:700px;margin:0 auto; }
+.search-box { display:flex;background:var(--card);border:1px solid var(--border2);border-radius:12px;overflow:hidden;transition:border-color .2s; }
+.search-box:focus-within { border-color:var(--accent); }
+.search-box input { flex:1;padding:14px 20px;background:transparent;border:none;outline:none;color:var(--text);font-size:.95rem;font-family:'Outfit',sans-serif; }
+.search-box input::placeholder { color:var(--muted); }
+.search-icon-btn { padding:14px 24px;background:var(--accent);border:none;color:#fff;cursor:pointer;font-size:.9rem;font-family:'Outfit',sans-serif;font-weight:500;transition:background .2s; }
+.search-icon-btn:hover { background:#5a52e0; }
+.search-img-btn { padding:14px 16px;background:var(--bg3);border:none;color:var(--muted);cursor:pointer;font-size:.9rem;transition:all .2s;border-right:1px solid var(--border); }
+.search-img-btn:hover { color:var(--text);background:var(--card); }
+.tags-row { display:flex;gap:8px;flex-wrap:wrap;margin-top:14px; }
+.tag { padding:5px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:.78rem;color:var(--muted);cursor:pointer;transition:all .2s; }
+.tag:hover { border-color:var(--accent);color:var(--accent); }
+
+/* ── SECTION HEADERS ── */
+.sec { padding:20px 48px 60px; }
+.sec-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:30px; }
+.sec-head h2 { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700; }
+.sec-head .see-all { font-size:.83rem;color:var(--accent);cursor:pointer;border-bottom:1px solid transparent;transition:border-color .2s; }
+.sec-head .see-all:hover { border-color:var(--accent); }
+
+/* ── FILTER TABS ── */
+.filter-tabs { display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap; }
+.ftab { padding:7px 18px;border-radius:8px;font-size:.83rem;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;transition:all .2s; }
+.ftab:hover,.ftab.active { background:var(--accent);border-color:var(--accent);color:#fff; }
+
+/* ── MASONRY GALLERY ── */
+.masonry { columns:4;column-gap:14px; }
+.m-item { break-inside:avoid;margin-bottom:14px;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;background:var(--card); }
+.m-item img { width:100%;display:block;transition:transform .4s; }
+.m-item:hover img { transform:scale(1.05); }
+.m-overlay { position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 50%);opacity:0;transition:opacity .3s;display:flex;flex-direction:column;justify-content:flex-end;padding:14px; }
+.m-item:hover .m-overlay { opacity:1; }
+.m-overlay .photo-title { font-size:.85rem;font-weight:600;color:#fff;margin-bottom:6px; }
+.m-actions { display:flex;align-items:center;justify-content:space-between; }
+.m-author { font-size:.75rem;color:rgba(255,255,255,.7); }
+.m-btns { display:flex;gap:6px; }
+.m-btn { width:30px;height:30px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .2s; }
+.m-btn.like { background:rgba(255,255,255,.15);color:#fff; }
+.m-btn.like:hover,.m-btn.like.liked { background:var(--red);color:#fff; }
+.m-btn.save { background:rgba(255,255,255,.15);color:#fff; }
+.m-btn.save:hover,.m-btn.save.saved { background:var(--accent);color:#fff; }
+.m-badge { position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:600; }
+.m-badge.free { background:var(--green);color:#fff; }
+.m-badge.premium { background:var(--gold);color:#000; }
+.m-badge.new { background:var(--accent);color:#fff; }
+.m-like-count { position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:20px;font-size:.72rem;color:#fff; }
+/* Ad banner */
+.ad-banner { break-inside:avoid;margin-bottom:14px;border-radius:12px;background:linear-gradient(135deg,var(--bg3),var(--card));border:1px dashed rgba(108,99,255,.3);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px; }
+.ad-banner span { font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px; }
+.ad-banner p { font-size:.85rem;color:var(--text);font-weight:500; }
+.ad-banner button { padding:6px 16px;background:var(--accent);border:none;border-radius:6px;color:#fff;font-size:.78rem;cursor:pointer;font-family:'Outfit',sans-serif; }
+
+/* ── MOOD FILTER ── */
+.mood-row { display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px; }
+.mood-chip { display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:30px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:.83rem;color:var(--muted);transition:all .2s; }
+.mood-chip:hover,.mood-chip.active { border-color:var(--accent2);color:var(--accent2);background:rgba(0,212,170,.06); }
+.mood-chip .mood-icon { font-size:1rem; }
+
+/* ── LEADERBOARD ── */
+.lb-list { display:flex;flex-direction:column;gap:10px; }
+.lb-item { display:flex;align-items:center;gap:14px;background:var(--card);padding:14px 18px;border-radius:12px;border:1px solid var(--border);transition:all .2s;cursor:pointer; }
+.lb-item:hover { border-color:var(--border2);transform:translateX(4px); }
+.lb-rank { width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700; }
+.lb-rank.gold { background:rgba(245,166,35,.15);color:var(--gold); }
+.lb-rank.silver { background:rgba(192,192,192,.15);color:#c0c0c0; }
+.lb-rank.bronze { background:rgba(205,127,50,.15);color:#cd7f32; }
+.lb-rank.other { background:var(--bg3);color:var(--muted); }
+.lb-avatar { width:40px;height:40px;border-radius:10px;background:var(--bg3);overflow:hidden;flex-shrink:0; }
+.lb-avatar img { width:100%;height:100%;object-fit:cover; }
+.lb-info { flex:1; }
+.lb-info .name { font-size:.9rem;font-weight:500; }
+.lb-info .sub { font-size:.75rem;color:var(--muted);margin-top:2px; }
+.lb-score { font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--accent2); }
+
+/* ── PHOTO DETAIL MODAL ── */
+.modal-bg { display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px; }
+.modal-bg.open { display:flex; }
+.modal-box { background:var(--bg2);border:1px solid var(--border2);border-radius:20px;max-width:900px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 340px; }
+.modal-img-side { position:relative;min-height:400px; }
+.modal-img-side img { width:100%;height:100%;object-fit:cover;border-radius:20px 0 0 20px; }
+.modal-info-side { padding:32px 28px;display:flex;flex-direction:column;gap:16px; }
+.modal-close { position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:none;color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1; }
+.modal-title { font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700; }
+.modal-author { display:flex;align-items:center;gap:10px; }
+.author-av { width:36px;height:36px;border-radius:50%;background:var(--bg3);overflow:hidden; }
+.author-av img { width:100%;height:100%;object-fit:cover; }
+.modal-tags { display:flex;gap:8px;flex-wrap:wrap; }
+.modal-tag { padding:4px 12px;background:var(--bg3);border-radius:20px;font-size:.75rem;color:var(--muted); }
+.modal-stats { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.mstat { background:var(--bg3);padding:12px;border-radius:10px;text-align:center; }
+.mstat strong { display:block;font-size:1.1rem;font-weight:700;font-family:'Syne',sans-serif;color:var(--accent2); }
+.mstat span { font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px; }
+.modal-price { display:flex;align-items:center;justify-content:space-between;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2);padding:16px;border-radius:12px; }
+.price-block .price { font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--accent); }
+.price-block .tier { font-size:.75rem;color:var(--muted);margin-top:2px; }
+.modal-actions { display:flex;flex-direction:column;gap:8px; }
+.btn-buy { padding:12px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s; }
+.btn-buy:hover { background:#5a52e0; }
+.btn-dl-free { padding:12px;border-radius:10px;background:var(--green);border:none;color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s; }
+.btn-dl-free:hover { background:#00b897; }
+.modal-comment { margin-top:4px; }
+.modal-comment h4 { font-size:.88rem;color:var(--muted);margin-bottom:12px; }
+.comment-box { display:flex;gap:8px; }
+.comment-box input { flex:1;padding:9px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.83rem;outline:none; }
+.comment-box input:focus { border-color:var(--accent); }
+.comment-box button { padding:9px 14px;background:var(--accent);border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:.83rem;font-family:'Outfit',sans-serif; }
+.comment-list { display:flex;flex-direction:column;gap:8px;margin-top:10px; }
+.comment { display:flex;gap:8px;align-items:flex-start; }
+.c-av { width:28px;height:28px;border-radius:50%;background:var(--bg3);flex-shrink:0;overflow:hidden; }
+.c-av img { width:100%;height:100%;object-fit:cover; }
+.c-body { background:var(--bg3);padding:8px 12px;border-radius:10px;flex:1; }
+.c-body .c-name { font-size:.75rem;color:var(--accent);font-weight:500;margin-bottom:3px; }
+.c-body .c-text { font-size:.82rem;color:var(--text); }
+
+/* ── UPLOAD PAGE ── */
+.upload-page { padding:80px 48px 60px; }
+.upload-page h2 { font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;margin-bottom:8px; }
+.upload-page p { color:var(--muted);margin-bottom:40px; }
+.upload-grid { display:grid;grid-template-columns:1fr 360px;gap:40px; }
+.drop-zone { background:var(--card);border:2px dashed rgba(108,99,255,.3);border-radius:16px;padding:60px 40px;text-align:center;cursor:pointer;transition:all .3s; }
+.drop-zone:hover { border-color:var(--accent);background:rgba(108,99,255,.04); }
+.drop-icon { font-size:3.5rem;margin-bottom:16px; }
+.drop-zone h3 { font-size:1rem;font-weight:600;margin-bottom:8px; }
+.drop-zone p { font-size:.83rem;color:var(--muted);margin-bottom:20px; }
+.preview-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px; }
+.preview-item { aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:var(--bg3); }
+.preview-item img { width:100%;height:100%;object-fit:cover; }
+.preview-item .del { position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);border:none;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center; }
+.form-field { margin-bottom:16px; }
+.form-field label { display:block;font-size:.83rem;color:var(--muted);margin-bottom:7px; }
+.form-field input,.form-field textarea,.form-field select { width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s; }
+.form-field input:focus,.form-field textarea:focus,.form-field select:focus { border-color:var(--accent); }
+.form-field textarea { resize:vertical;min-height:80px; }
+.form-field select { appearance:none;cursor:pointer; }
+.price-toggle { display:flex;gap:8px;margin-bottom:14px; }
+.pt-btn { flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.83rem;cursor:pointer;transition:all .2s; }
+.pt-btn.active { background:var(--accent);border-color:var(--accent);color:#fff; }
+.upload-submit { width:100%;padding:14px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;margin-top:8px; }
+.upload-submit:hover { background:#5a52e0; }
+.earnings-card { background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,212,170,.08));border:1px solid rgba(108,99,255,.2);border-radius:16px;padding:24px;margin-bottom:20px; }
+.earnings-card h3 { font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:16px; }
+.earn-item { display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border); }
+.earn-item:last-child { border-bottom:none;margin-bottom:0;padding-bottom:0; }
+.earn-item span:first-child { font-size:.83rem;color:var(--muted); }
+.earn-item span:last-child { font-size:.9rem;font-weight:600;color:var(--accent2); }
+.payout-info { background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px; }
+.payout-info h4 { font-size:.85rem;margin-bottom:10px; }
+.payout-info li { font-size:.8rem;color:var(--muted);margin-left:16px;line-height:1.8; }
+
+/* ── PROFILE PAGE ── */
+.profile-page { padding:80px 48px 60px; }
+.profile-header { display:flex;align-items:center;gap:24px;margin-bottom:40px; }
+.p-avatar { width:90px;height:90px;border-radius:20px;background:var(--bg3);overflow:hidden;flex-shrink:0; }
+.p-avatar img { width:100%;height:100%;object-fit:cover; }
+.p-info h2 { font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:6px; }
+.p-info p { color:var(--muted);font-size:.9rem; }
+.p-stats { display:flex;gap:24px;margin-top:12px; }
+.pstat { text-align:center; }
+.pstat strong { font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--accent2);display:block; }
+.pstat span { font-size:.72rem;color:var(--muted); }
+.p-actions { display:flex;gap:10px;margin-left:auto; }
+.follow-btn { padding:9px 22px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);font-family:'Outfit',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s; }
+.follow-btn:hover,.follow-btn.following { background:var(--accent);color:#fff; }
+
+/* ── AUTH MODAL ── */
+.auth-bg { display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:700;backdrop-filter:blur(6px);align-items:center;justify-content:center; }
+.auth-bg.open { display:flex; }
+.auth-box { background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:44px;width:400px;max-width:95vw;position:relative;animation:pop .3s ease; }
+@keyframes pop{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+.auth-close { position:absolute;top:14px;right:18px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted); }
+.auth-logo { font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px; }
+.auth-box h2 { font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:700;margin-bottom:6px; }
+.auth-box > p { color:var(--muted);font-size:.85rem;margin-bottom:28px; }
+.f-group { margin-bottom:16px; }
+.f-group label { display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px; }
+.f-group input { width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s; }
+.f-group input:focus { border-color:var(--accent); }
+.auth-submit { width:100%;padding:13px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;margin-top:6px; }
+.auth-submit:hover { background:#5a52e0; }
+.social-btns { display:flex;gap:8px;margin-top:14px; }
+.social-btn { flex:1;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.83rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s; }
+.social-btn:hover { border-color:var(--border2); }
+.auth-or { display:flex;align-items:center;gap:10px;margin:16px 0; }
+.auth-or span { height:1px;flex:1;background:var(--border); }
+.auth-or p { font-size:.75rem;color:var(--muted); }
+.auth-switch { text-align:center;margin-top:16px;font-size:.83rem;color:var(--muted); }
+.auth-switch a { color:var(--accent);cursor:pointer;text-decoration:none; }
+
+/* ── TOAST ── */
+.toast { position:fixed;bottom:28px;right:28px;z-index:800;background:var(--card);border:1px solid var(--border2);color:var(--text);padding:12px 20px;border-radius:10px;font-size:.88rem;opacity:0;transform:translateY(16px);transition:all .3s;pointer-events:none;max-width:320px; }
+.toast.show { opacity:1;transform:translateY(0); }
+.toast.success { border-color:rgba(0,201,167,.4); }
+.toast.error { border-color:rgba(255,77,109,.4); }
+
+/* ── BLOG PAGE ── */
+.blog-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:20px; }
+.blog-card { background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .3s; }
+.blog-card:hover { transform:translateY(-4px);border-color:var(--border2); }
+.blog-card img { width:100%;height:160px;object-fit:cover; }
+.blog-body { padding:16px; }
+.blog-cat { font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:600;margin-bottom:8px; }
+.blog-body h3 { font-size:.95rem;font-weight:600;line-height:1.4;margin-bottom:8px; }
+.blog-body p { font-size:.8rem;color:var(--muted);line-height:1.6; }
+
+/* ── COLLECTIONS ── */
+.coll-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:18px; }
+.coll-card { border-radius:14px;overflow:hidden;cursor:pointer;position:relative;background:var(--card);border:1px solid var(--border);transition:all .3s; }
+.coll-card:hover { transform:translateY(-3px);border-color:var(--border2); }
+.coll-imgs { display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:3px;height:160px; }
+.coll-imgs img { width:100%;height:100%;object-fit:cover; }
+.coll-imgs img:first-child { grid-column:span 2;height:80px; }
+.coll-info { padding:14px; }
+.coll-info h3 { font-size:.9rem;font-weight:600;margin-bottom:4px; }
+.coll-info span { font-size:.75rem;color:var(--muted); }
+.coll-add { display:flex;align-items:center;justify-content:center;border:2px dashed var(--border);border-radius:14px;height:240px;cursor:pointer;transition:all .2s;flex-direction:column;gap:10px;color:var(--muted); }
+.coll-add:hover { border-color:var(--accent);color:var(--accent); }
+.coll-add-icon { font-size:2rem; }
+
+/* ── PROFILE TABS ── */
+.p-tabs { display:flex;gap:6px;margin-bottom:28px;border-bottom:1px solid var(--border);padding-bottom:0; }
+.p-tab { padding:10px 18px;border:none;background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-size:.88rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s; }
+.p-tab:hover,.p-tab.active { color:var(--text);border-bottom-color:var(--accent); }
+
+/* ── INFINITE LOADER ── */
+.load-more { text-align:center;padding:30px; }
+.loader { display:inline-block;width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite; }
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:12px 20px;}
+  .nav-center{display:none;}
+  .hero{padding:80px 20px 40px;}
+  .search-wrap{padding:30px 20px;}
+  .sec{padding:20px 20px 50px;}
+  .masonry{columns:2;}
+  .blog-grid{grid-template-columns:1fr 1fr;}
+  .coll-grid{grid-template-columns:1fr 1fr;}
+  .modal-box{grid-template-columns:1fr;}
+  .modal-img-side img{border-radius:20px 20px 0 0;}
+  .upload-grid{grid-template-columns:1fr;}
+  .profile-page{padding:80px 20px 50px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('explore')">PixelVault</div>
+  <div class="nav-center">
+    <button class="nav-tab active" onclick="showPage('explore',this)">🔥 Khám phá</button>
+    <button class="nav-tab" onclick="showPage('collections',this)">📁 Bộ sưu tập</button>
+    <button class="nav-tab" onclick="showPage('leaderboard',this)">🏆 Xếp hạng</button>
+    <button class="nav-tab" onclick="showPage('blog',this)">📷 Blog</button>
+    <button class="nav-tab" onclick="showPage('upload',this)">⬆️ Bán ảnh</button>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Đổi theme">🌙</button>
+    <button class="btn-ghost" onclick="openAuth('login')">Đăng nhập</button>
+    <button class="btn-accent" onclick="openAuth('register')">Tạo tài khoản</button>
+  </div>
+</nav>
+
+<!-- ════════════════════ EXPLORE PAGE ════════════════════ -->
+<div class="page active" id="page-explore">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge"><div class="badge-dot"></div>Nền tảng ảnh số Việt Nam</div>
+      <h1>Mua, bán & chia sẻ<br>ảnh <span class="grad">nghệ thuật</span> đẹp</h1>
+      <p class="hero-p">Khám phá hàng triệu ảnh chất lượng cao từ nhiếp ảnh gia tài năng. Tải về ngay hoặc kiếm tiền từ đam mê của bạn.</p>
+      <div class="hero-actions">
+        <button class="btn-big primary" onclick="document.querySelector('.search-wrap').scrollIntoView({behavior:'smooth'})">Khám Phá Ngay</button>
+        <button class="btn-big outline" onclick="showPage('upload',document.querySelectorAll('.nav-tab')[4])">Bắt Đầu Bán Ảnh →</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>2.4M+</strong><span>Bức ảnh</span></div>
+        <div class="stat"><strong>18K</strong><span>Tác giả</span></div>
+        <div class="stat"><strong>99K</strong><span>Người dùng</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="search-wrap">
+    <div class="search-inner">
+      <div class="search-box">
+        <button class="search-img-btn" title="Tìm bằng ảnh" onclick="toast('🔍 Tính năng tìm bằng ảnh đang phát triển!','success')">📷</button>
+        <input type="text" id="mainSearch" placeholder="Tìm: phong cảnh, chân dung, Hội An, chill..." onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="search-icon-btn" onclick="doSearch()">Tìm Kiếm</button>
+      </div>
+      <div class="tags-row">
+        <span class="tag" onclick="quickTag('Thiên nhiên')">🌿 Thiên nhiên</span>
+        <span class="tag" onclick="quickTag('Đô thị')">🏙 Đô thị</span>
+        <span class="tag" onclick="quickTag('Chân dung')">👤 Chân dung</span>
+        <span class="tag" onclick="quickTag('Ẩm thực')">🍜 Ẩm thực</span>
+        <span class="tag" onclick="quickTag('Du lịch')">✈️ Du lịch</span>
+        <span class="tag" onclick="quickTag('Kiến trúc')">🏛 Kiến trúc</span>
+        <span class="tag" onclick="quickTag('Wallpaper')">🖥 Wallpaper</span>
+        <span class="tag" onclick="quickTag('Trừu tượng')">🎨 Trừu tượng</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mood filter -->
+  <section class="sec">
+    <div class="sec-head"><h2>Ảnh Theo Cảm Xúc</h2></div>
+    <div class="mood-row">
+      <div class="mood-chip active" onclick="filterMood(this,'tất cả')"><span class="mood-icon">✨</span>Tất cả</div>
+      <div class="mood-chip" onclick="filterMood(this,'chill')"><span class="mood-icon">😌</span>Chill</div>
+      <div class="mood-chip" onclick="filterMood(this,'buồn')"><span class="mood-icon">😢</span>Buồn</div>
+      <div class="mood-chip" onclick="filterMood(this,'vui')"><span class="mood-icon">😊</span>Vui</div>
+      <div class="mood-chip" onclick="filterMood(this,'hùng tráng')"><span class="mood-icon">🌄</span>Hùng tráng</div>
+      <div class="mood-chip" onclick="filterMood(this,'lãng mạn')"><span class="mood-icon">💕</span>Lãng mạn</div>
+      <div class="mood-chip" onclick="filterMood(this,'bí ẩn')"><span class="mood-icon">🌑</span>Bí ẩn</div>
+      <div class="mood-chip" onclick="filterMood(this,'năng lượng')"><span class="mood-icon">⚡</span>Năng lượng</div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="switchTab(this,'trending')">🔥 Trending hôm nay</button>
+      <button class="ftab" onclick="switchTab(this,'new')">✨ Ảnh mới</button>
+      <button class="ftab" onclick="switchTab(this,'hot')">❤️ Ảnh hot</button>
+      <button class="ftab" onclick="switchTab(this,'free')">🎁 Miễn phí</button>
+      <button class="ftab" onclick="switchTab(this,'premium')">👑 Premium 4K</button>
+    </div>
+
+    <!-- Gallery Masonry -->
+    <div class="masonry" id="mainGallery"></div>
+    <div class="load-more" id="loadMore">
+      <div class="loader"></div>
+    </div>
+  </section>
+
+  <!-- AI suggestion row -->
+  <section class="sec" style="padding-top:0">
+    <div class="sec-head">
+      <h2>🤖 Gợi Ý Cho Bạn</h2>
+      <span class="see-all" onclick="toast('AI đang học từ lịch sử xem của bạn 🤖','success')">Xem thêm →</span>
+    </div>
+    <div class="masonry" id="suggestGallery" style="columns:5"></div>
+  </section>
+</div>
+
+<!-- ════════════════════ COLLECTIONS PAGE ════════════════════ -->
+<div class="page" id="page-collections">
+  <section class="sec" style="padding-top:90px">
+    <div class="sec-head"><h2>📁 Bộ Sưu Tập</h2><button class="btn-accent" onclick="toast('Tạo bộ sưu tập mới!','success')" style="border:none;cursor:pointer">+ Tạo mới</button></div>
+    <div class="coll-grid" id="collGrid"></div>
+  </section>
+</div>
+
+<!-- ════════════════════ LEADERBOARD PAGE ════════════════════ -->
+<div class="page" id="page-leaderboard">
+  <section class="sec" style="padding-top:90px">
+    <div class="sec-head"><h2>🏆 Bảng Xếp Hạng</h2></div>
+    <div class="filter-tabs" style="margin-bottom:24px">
+      <button class="ftab active" onclick="this.parentElement.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active'));this.classList.add('active')">👤 Top tác giả</button>
+      <button class="ftab" onclick="this.parentElement.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active'));this.classList.add('active')">❤️ Top ảnh được like</button>
+      <button class="ftab" onclick="this.parentElement.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active'));this.classList.add('active')">💰 Top doanh thu</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div><div class="lb-list" id="lbList"></div></div>
+      <div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px">
+          <h3 style="font-family:Syne,sans-serif;margin-bottom:16px;font-size:1rem">📈 Thống Kê Tháng Này</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="mstat"><strong style="color:var(--gold)">4,821</strong><span>Ảnh mới upload</span></div>
+            <div class="mstat"><strong style="color:var(--red)">128K</strong><span>Lượt like</span></div>
+            <div class="mstat"><strong style="color:var(--accent2)">52.4M ₫</strong><span>Doanh thu</span></div>
+            <div class="mstat"><strong style="color:var(--accent)">3,201</strong><span>Tác giả mới</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════ BLOG PAGE ════════════════════ -->
+<div class="page" id="page-blog">
+  <section class="sec" style="padding-top:90px">
+    <div class="sec-head"><h2>📷 Blog Nhiếp Ảnh</h2></div>
+    <div class="blog-grid" id="blogGrid"></div>
+  </section>
+</div>
+
+<!-- ════════════════════ UPLOAD PAGE ════════════════════ -->
+<div class="page" id="page-upload">
+  <div class="upload-page">
+    <h2>⬆️ Upload & Bán Ảnh</h2>
+    <p>Tải ảnh lên và tiếp cận hàng trăm nghìn người mua. Nhận hoa hồng lên đến 60%.</p>
+    <div class="upload-grid">
+      <div>
+        <div class="drop-zone" id="dropZone" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor=''" ondrop="handleDrop(event)">
+          <div class="drop-icon">📤</div>
+          <h3>Kéo & thả ảnh vào đây</h3>
+          <p>JPG, PNG, RAW, TIFF — tối đa 100MB/ảnh</p>
+          <button class="btn-accent" onclick="toast('Vui lòng đăng nhập để upload!','error')" style="padding:10px 24px;font-size:.88rem">Chọn từ máy</button>
+          <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <div style="margin-top:24px">
+          <div class="form-field"><label>Tên ảnh</label><input type="text" placeholder="VD: Hoàng hôn trên biển Đà Nẵng"></div>
+          <div class="form-field"><label>Mô tả</label><textarea placeholder="Mô tả nội dung, cảm xúc, địa điểm chụp..."></textarea></div>
+          <div class="form-field"><label>Tags (phân cách bằng dấu phẩy)</label><input type="text" placeholder="thiên nhiên, biển, hoàng hôn, Đà Nẵng"></div>
+          <div class="form-field"><label>Danh mục</label>
+            <select>
+              <option>Thiên nhiên</option><option>Chân dung</option><option>Đô thị</option>
+              <option>Ẩm thực</option><option>Du lịch</option><option>Kiến trúc</option>
+              <option>Thời trang</option><option>Trừu tượng</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Loại ảnh</label>
+            <div class="price-toggle">
+              <button class="pt-btn active" onclick="setPriceType(this,'free')">🎁 Miễn phí</button>
+              <button class="pt-btn" onclick="setPriceType(this,'premium')">👑 Premium (có phí)</button>
+            </div>
+          </div>
+          <div class="form-field" id="priceField" style="display:none">
+            <label>Giá bán (VNĐ)</label>
+            <input type="number" placeholder="VD: 150000" min="50000" step="10000">
+          </div>
+          <button class="upload-submit" onclick="submitUpload()">🚀 Đăng Ảnh Ngay</button>
+        </div>
+      </div>
+      <div>
+        <div class="earnings-card">
+          <h3>💰 Thu Nhập Của Bạn</h3>
+          <div class="earn-item"><span>Tháng này</span><span>1,240,000 ₫</span></div>
+          <div class="earn-item"><span>Tổng cộng</span><span>8,750,000 ₫</span></div>
+          <div class="earn-item"><span>Chờ thanh toán</span><span>640,000 ₫</span></div>
+          <div class="earn-item"><span>Ảnh đã bán</span><span>47 ảnh</span></div>
+          <div class="earn-item"><span>Tỷ lệ hoa hồng</span><span style="color:var(--gold)">60%</span></div>
+          <button class="btn-accent" style="width:100%;padding:10px;margin-top:8px;border:none;border-radius:8px;cursor:pointer;font-family:Outfit,sans-serif" onclick="toast('Yêu cầu rút tiền đã gửi! 💰','success')">Rút tiền ngay</button>
+        </div>
+        <div class="payout-info">
+          <h4>📋 Quy Trình & Quyền Lợi</h4>
+          <ul>
+            <li>Kiểm duyệt ảnh trong 24 giờ</li>
+            <li>Hoa hồng 60% cho tác giả</li>
+            <li>Thanh toán mỗi thứ 2 hàng tuần</li>
+            <li>Hỗ trợ đặt giá tùy chỉnh</li>
+            <li>Bảo vệ bản quyền tự động</li>
+            <li>Thống kê xem & tải chi tiết</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PHOTO DETAIL MODAL ════ -->
+<div class="modal-bg" id="photoModal">
+  <div class="modal-box">
+    <div class="modal-img-side">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <img id="modalImg" src="" alt="">
+    </div>
+    <div class="modal-info-side">
+      <div>
+        <div class="modal-title" id="modalTitle">—</div>
+        <div class="modal-author" style="margin-top:8px">
+          <div class="author-av"><img id="modalAvatar" src="" alt=""></div>
+          <div>
+            <div style="font-size:.88rem;font-weight:500" id="modalAuthor">—</div>
+            <div style="font-size:.75rem;color:var(--muted)" id="modalFollowers">—</div>
+          </div>
+          <button class="follow-btn" id="followBtn" style="margin-left:auto" onclick="toggleFollow(this)">Follow</button>
+        </div>
+      </div>
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-stats" id="modalStats"></div>
+      <div class="modal-price" id="modalPriceBox"></div>
+      <div class="modal-actions" id="modalActions"></div>
+      <div class="modal-comment">
+        <h4>Bình luận</h4>
+        <div class="comment-box">
+          <input type="text" id="commentInput" placeholder="Viết bình luận..." onkeydown="if(event.key==='Enter')addComment()">
+          <button onclick="addComment()">Gửi</button>
+        </div>
+        <div class="comment-list" id="commentList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="auth-bg" id="authModal">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">PixelVault</div>
+    <h2 id="authTitle">Chào Mừng Trở Lại</h2>
+    <p id="authSub">Đăng nhập để tiếp tục hành trình của bạn</p>
+    <div id="authRegExtra" style="display:none">
+      <div class="f-group"><label>Tên hiển thị</label><input type="text" placeholder="Nguyễn Văn A"></div>
+    </div>
+    <div class="f-group"><label>Email</label><input type="email" placeholder="email@example.com"></div>
+    <div class="f-group"><label>Mật khẩu</label><input type="password" placeholder="••••••••"></div>
+    <button class="auth-submit" id="authSubmit" onclick="doAuth()">Đăng Nhập</button>
+    <div class="auth-or"><span></span><p>hoặc</p><span></span></div>
+    <div class="social-btns">
+      <button class="social-btn" onclick="toast('Đang kết nối Google... 🔵','success')">🔵 Google</button>
+      <button class="social-btn" onclick="toast('Đang kết nối Facebook... 🔷','success')">🔷 Facebook</button>
+    </div>
+    <div class="auth-switch" id="authSwitch">Chưa có tài khoản? <a onclick="openAuth('register')">Đăng ký miễn phí</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ── DATA ──
+const photos = [
+  {id:1,url:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",title:"Núi Alps lúc bình minh",author:"@minh_photo",avatar:"https://i.pravatar.cc/40?img=1",tags:["núi","thiên nhiên","hùng tráng"],likes:1240,views:8400,price:250000,tier:"premium",mood:"hùng tráng"},
+  {id:2,url:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&q=80",title:"Rừng thông sương mù",author:"@forest_vn",avatar:"https://i.pravatar.cc/40?img=2",tags:["rừng","thiên nhiên","bí ẩn"],likes:876,views:5100,price:0,tier:"free",mood:"bí ẩn"},
+  {id:3,url:"https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80",title:"Hồ núi xanh biếc",author:"@travel_viet",avatar:"https://i.pravatar.cc/40?img=3",tags:["hồ","du lịch","chill"],likes:2100,views:14000,price:180000,tier:"premium",mood:"chill"},
+  {id:4,url:"https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=80",title:"Đô thị về đêm",author:"@city_vibe",avatar:"https://i.pravatar.cc/40?img=4",tags:["đô thị","đêm","năng lượng"],likes:3200,views:21000,price:320000,tier:"premium",mood:"năng lượng"},
+  {id:5,url:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80",title:"Bún bò Huế đặc sắc",author:"@foodie_hcm",avatar:"https://i.pravatar.cc/40?img=5",tags:["ẩm thực","bún bò","Huế"],likes:540,views:3200,price:0,tier:"free",mood:"vui"},
+  {id:6,url:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=80",title:"Rừng xanh huyền bí",author:"@deep_forest",avatar:"https://i.pravatar.cc/40?img=6",tags:["rừng","huyền bí","thiên nhiên"],likes:987,views:6800,price:200000,tier:"premium",mood:"bí ẩn"},
+  {id:7,url:"https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=400&q=80",title:"Cún cưng dễ thương",author:"@petlover",avatar:"https://i.pravatar.cc/40?img=7",tags:["thú cưng","chó","vui"],likes:4200,views:28000,price:0,tier:"free",mood:"vui"},
+  {id:8,url:"https://images.unsplash.com/photo-1542640244-7e672d6cef4e?w=400&q=80",title:"Kiến trúc cổ điển",author:"@archi_vn",avatar:"https://i.pravatar.cc/40?img=8",tags:["kiến trúc","cổ điển"],likes:1100,views:7400,price:160000,tier:"premium",mood:"hùng tráng"},
+  {id:9,url:"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&q=80",title:"Núi tuyết lúc đêm khuya",author:"@snowpeak",avatar:"https://i.pravatar.cc/40?img=9",tags:["tuyết","đêm","bí ẩn"],likes:780,views:4900,price:0,tier:"free",mood:"buồn"},
+  {id:10,url:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&q=80",title:"Ánh nắng qua lá",author:"@light_seeker",avatar:"https://i.pravatar.cc/40?img=10",tags:["ánh sáng","chill","thiên nhiên"],likes:1560,views:10200,price:140000,tier:"premium",mood:"chill"},
+  {id:11,url:"https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400&q=80",title:"Đồng cỏ mênh mông",author:"@green_field",avatar:"https://i.pravatar.cc/40?img=11",tags:["cánh đồng","thiên nhiên","lãng mạn"],likes:890,views:5800,price:0,tier:"free",mood:"lãng mạn"},
+  {id:12,url:"https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=400&q=80",title:"Hoàng hôn hồng tím",author:"@sunset_vn",avatar:"https://i.pravatar.cc/40?img=12",tags:["hoàng hôn","lãng mạn","màu sắc"],likes:5400,views:36000,price:280000,tier:"premium",mood:"lãng mạn"},
+];
+
+const blogPosts = [
+  {cat:"Kỹ thuật",title:"10 bí quyết chụp ảnh thiên nhiên đẹp như chuyên nghiệp",desc:"Từ cài đặt máy đến cách chọn góc độ, ánh sáng...",img:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=75"},
+  {cat:"Review",title:"So sánh Sony A7IV vs Canon R6 Mark II năm 2024",desc:"Hai chiếc mirrorless full-frame đáng mua nhất hiện nay...",img:"https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?w=400&q=75"},
+  {cat:"Lightroom",title:"Bộ Preset Lightroom miễn phí cho ảnh street photography",desc:"Tải ngay 15 preset chuyên nghiệp dành cho ảnh đường phố...",img:"https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=75"},
+  {cat:"Inspiration",title:"Những nhiếp ảnh gia Việt Nam nổi bật trên Instagram",desc:"Khám phá những góc nhìn độc đáo từ các tác giả Việt...",img:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=75"},
+  {cat:"Kỹ thuật",title:"Cách tối ưu hóa ảnh để bán tốt trên PixelVault",desc:"Hướng dẫn SEO ảnh, chọn tag và định giá hợp lý...",img:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=75"},
+  {cat:"Marketplace",title:"Preset Lightroom & LUT cho video — Marketplace mở rộng",desc:"Bây giờ bạn có thể bán preset, LUT và templates trên PixelVault...",img:"https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=400&q=75"},
+];
+
+const leaderboard = [
+  {name:"Minh Photography",sub:"2,400 ảnh · 48K likes",img:"https://i.pravatar.cc/40?img=1",score:"12.4M ₫"},
+  {name:"LandScape Vietnam",sub:"1,800 ảnh · 35K likes",img:"https://i.pravatar.cc/40?img=2",score:"8.7M ₫"},
+  {name:"City Vibe HCM",sub:"1,200 ảnh · 29K likes",img:"https://i.pravatar.cc/40?img=4",score:"6.2M ₫"},
+  {name:"Sunset Hunter VN",sub:"980 ảnh · 22K likes",img:"https://i.pravatar.cc/40?img=12",score:"4.8M ₫"},
+  {name:"Deep Forest Studio",sub:"760 ảnh · 18K likes",img:"https://i.pravatar.cc/40?img=6",score:"3.1M ₫"},
+  {name:"Pet Lover Hà Nội",sub:"640 ảnh · 55K likes",img:"https://i.pravatar.cc/40?img=7",score:"2.4M ₫"},
+];
+
+const collections = [
+  {title:"Ảnh Thiên Nhiên Đẹp",count:124,imgs:[photos[0].url,photos[1].url,photos[5].url,photos[8].url]},
+  {title:"Wallpaper 4K Gaming",count:87,imgs:[photos[3].url,photos[7].url,photos[9].url,photos[11].url]},
+  {title:"Ẩm Thực Việt Nam",count:56,imgs:[photos[4].url,photos[6].url,photos[2].url,photos[10].url]},
+  {title:"Chân Dung Nghệ Thuật",count:43,imgs:[photos[1].url,photos[5].url,photos[8].url,photos[0].url]},
+  {title:"Đô Thị Về Đêm",count:72,imgs:[photos[3].url,photos[11].url,photos[7].url,photos[9].url]},
+];
+
+let likedPhotos = new Set();
+let savedPhotos = new Set();
+let currentMood = 'tất cả';
+let currentPhoto = null;
+let comments = {1:["Ảnh đẹp quá!"],3:["Chụp ở đâu vậy anh?"]};
+
+// ── RENDER GALLERY ──
+function renderGallery(container, items, max=12) {
+  container.innerHTML = '';
+  const toShow = items.slice(0, max);
+  toShow.forEach((p, i) => {
+    if (i === 4) {
+      container.innerHTML += `<div class="ad-banner"><span>Quảng cáo</span><p>🌟 Nâng cấp Premium — Tải không giới hạn</p><button onclick="toast('Đang chuyển đến trang bảng giá...','success')">Xem ngay</button></div>`;
+    }
+    const liked = likedPhotos.has(p.id);
+    const saved = savedPhotos.has(p.id);
+    container.innerHTML += `
+    <div class="m-item" onclick="openPhoto(${p.id})">
+      <img src="${p.url}" alt="${p.title}" loading="lazy">
+      <div class="m-like-count">❤️ ${(p.likes + (liked?1:0)).toLocaleString()}</div>
+      <div class="m-badge ${p.tier}">${p.tier === 'free' ? 'Miễn phí' : p.tier === 'premium' ? '👑 Premium' : 'Mới'}</div>
+      <div class="m-overlay">
+        <div class="photo-title">${p.title}</div>
+        <div class="m-actions">
+          <span class="m-author">${p.author}</span>
+          <div class="m-btns" onclick="event.stopPropagation()">
+            <button class="m-btn like ${liked?'liked':''}" onclick="toggleLike(${p.id},this)">❤️</button>
+            <button class="m-btn save ${saved?'saved':''}" onclick="toggleSave(${p.id},this)">🔖</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+function renderSuggest() {
+  const shuffle = [...photos].sort(()=>Math.random()-.5).slice(0,5);
+  renderGallery(document.getElementById('suggestGallery'), shuffle, 5);
+}
+
+function renderCollections() {
+  const g = document.getElementById('collGrid');
+  g.innerHTML = collections.map(c => `
+    <div class="coll-card" onclick="toast('Đang mở bộ sưu tập: ${c.title}','success')">
+      <div class="coll-imgs">
+        ${c.imgs.map((u,i)=>`<img src="${u}" alt="" ${i>0?'style="height:80px"':''} loading="lazy">`).join('')}
+      </div>
+      <div class="coll-info">
+        <h3>${c.title}</h3>
+        <span>${c.count} ảnh</span>
+      </div>
+    </div>
+  `).join('') + `<div class="coll-add" onclick="toast('Tạo bộ sưu tập mới!','success')"><div class="coll-add-icon">+</div><span>Tạo mới</span></div>`;
+}
+
+function renderLeaderboard() {
+  const ranks = ['gold','silver','bronze','other','other','other'];
+  document.getElementById('lbList').innerHTML = leaderboard.map((p,i) => `
+    <div class="lb-item" onclick="toast('Xem trang: ${p.name}','success')">
+      <div class="lb-rank ${ranks[i]}">${i+1}</div>
+      <div class="lb-avatar"><img src="${p.img}" alt=""></div>
+      <div class="lb-info"><div class="name">${p.name}</div><div class="sub">${p.sub}</div></div>
+      <div class="lb-score">${p.score}</div>
+    </div>`).join('');
+}
+
+function renderBlog() {
+  document.getElementById('blogGrid').innerHTML = blogPosts.map(b => `
+    <div class="blog-card" onclick="toast('Đang mở bài: ${b.title}','success')">
+      <img src="${b.img}" alt="" loading="lazy">
+      <div class="blog-body">
+        <div class="blog-cat">${b.cat}</div>
+        <h3>${b.title}</h3>
+        <p>${b.desc}</p>
+      </div>
+    </div>`).join('');
+}
+
+// ── PHOTO MODAL ──
+function openPhoto(id) {
+  const p = photos.find(x=>x.id===id);
+  if(!p) return;
+  currentPhoto = p;
+  document.getElementById('modalImg').src = p.url;
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalAuthor').textContent = p.author;
+  document.getElementById('modalAvatar').src = p.avatar;
+  document.getElementById('modalFollowers').textContent = Math.floor(Math.random()*5000+500).toLocaleString() + ' followers';
+  document.getElementById('modalTags').innerHTML = p.tags.map(t=>`<span class="modal-tag">#${t}</span>`).join('');
+  document.getElementById('modalStats').innerHTML = `
+    <div class="mstat"><strong>${p.likes.toLocaleString()}</strong><span>Lượt thích</span></div>
+    <div class="mstat"><strong>${p.views.toLocaleString()}</strong><span>Lượt xem</span></div>
+    <div class="mstat"><strong>${Math.floor(p.likes/p.views*100)}%</strong><span>Tỷ lệ like</span></div>
+    <div class="mstat"><strong>${Math.floor(Math.random()*200+50)}</strong><span>Đã tải</span></div>`;
+  if(p.tier==='free'){
+    document.getElementById('modalPriceBox').innerHTML = `<div class="price-block"><div class="price" style="color:var(--accent2)">Miễn phí</div><div class="tier">Tất cả độ phân giải</div></div>`;
+    document.getElementById('modalActions').innerHTML = `<button class="btn-dl-free" onclick="toast('Đang tải ảnh về... 📥','success')">⬇️ Tải xuống miễn phí</button>`;
+  } else {
+    document.getElementById('modalPriceBox').innerHTML = `<div class="price-block"><div class="price">${p.price.toLocaleString()} ₫</div><div class="tier">HD / 4K · Bản quyền thương mại</div></div>`;
+    document.getElementById('modalActions').innerHTML = `<button class="btn-buy" onclick="toast('Đã thêm vào giỏ hàng! 🛒','success')">🛒 Mua ngay</button><button class="btn-dl-free" style="background:var(--bg3);color:var(--text)" onclick="toast('Xem trước chất lượng thấp 👁','success')">👁 Xem trước</button>`;
+  }
+  const cList = comments[id] || [];
+  document.getElementById('commentList').innerHTML = cList.map(c=>`
+    <div class="comment">
+      <div class="c-av"><img src="https://i.pravatar.cc/28?img=${Math.floor(Math.random()*10)+1}" alt=""></div>
+      <div class="c-body"><div class="c-name">@user${Math.floor(Math.random()*9000+1000)}</div><div class="c-text">${c}</div></div>
+    </div>`).join('');
+  document.getElementById('photoModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('photoModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function addComment() {
+  const inp = document.getElementById('commentInput');
+  const val = inp.value.trim();
+  if(!val) return;
+  if(!currentPhoto) return;
+  if(!comments[currentPhoto.id]) comments[currentPhoto.id] = [];
+  comments[currentPhoto.id].unshift(val);
+  inp.value = '';
+  const list = document.getElementById('commentList');
+  const div = document.createElement('div');
+  div.className = 'comment';
+  div.innerHTML = `<div class="c-av"><img src="https://i.pravatar.cc/28?img=20" alt=""></div><div class="c-body"><div class="c-name">@bạn</div><div class="c-text">${val}</div></div>`;
+  list.prepend(div);
+  toast('Đã gửi bình luận! 💬','success');
+}
+
+function toggleFollow(btn) {
+  btn.classList.toggle('following');
+  btn.textContent = btn.classList.contains('following') ? 'Đang theo dõi' : 'Follow';
+  toast(btn.classList.contains('following') ? 'Đã follow tác giả! 👍' : 'Đã bỏ follow','success');
+}
+
+// ── INTERACTIONS ──
+function toggleLike(id, btn) {
+  if(likedPhotos.has(id)) { likedPhotos.delete(id); btn.classList.remove('liked'); }
+  else { likedPhotos.add(id); btn.classList.add('liked'); toast('Đã thích ảnh ❤️','success'); }
+}
+function toggleSave(id, btn) {
+  if(savedPhotos.has(id)) { savedPhotos.delete(id); btn.classList.remove('saved'); }
+  else { savedPhotos.add(id); btn.classList.add('saved'); toast('Đã lưu vào bookmark 🔖','success'); }
+}
+
+// ── FILTER ──
+function filterMood(chip, mood) {
+  document.querySelectorAll('.mood-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active'); currentMood = mood;
+  const filtered = mood==='tất cả' ? photos : photos.filter(p=>p.mood===mood);
+  renderGallery(document.getElementById('mainGallery'), filtered);
+}
+
+function switchTab(tab, type) {
+  tab.closest('.filter-tabs').querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  let sorted = [...photos];
+  if(type==='new') sorted = sorted.sort(()=>Math.random()-.5);
+  else if(type==='hot') sorted = sorted.sort((a,b)=>b.likes-a.likes);
+  else if(type==='free') sorted = sorted.filter(p=>p.tier==='free');
+  else if(type==='premium') sorted = sorted.filter(p=>p.tier==='premium');
+  renderGallery(document.getElementById('mainGallery'), sorted);
+}
+
+// ── SEARCH ──
+function doSearch() {
+  const q = document.getElementById('mainSearch').value.trim().toLowerCase();
+  if(!q) { toast('Nhập từ khóa để tìm kiếm!','error'); return; }
+  const res = photos.filter(p=>p.title.toLowerCase().includes(q)||p.tags.some(t=>t.includes(q))||p.author.includes(q));
+  renderGallery(document.getElementById('mainGallery'), res.length ? res : photos);
+  toast(res.length ? `Tìm thấy ${res.length} kết quả cho "${q}" 🔍` : 'Không tìm thấy kết quả, hiển thị tất cả','success');
+}
+function quickTag(t) { document.getElementById('mainSearch').value=t; doSearch(); }
+
+// ── PAGE NAVIGATION ──
+function showPage(name, tab) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  if(tab) tab.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── AUTH ──
+function openAuth(type) {
+  const isLogin = type==='login';
+  document.getElementById('authTitle').textContent = isLogin ? 'Chào Mừng Trở Lại' : 'Tạo Tài Khoản';
+  document.getElementById('authSub').textContent = isLogin ? 'Đăng nhập để tiếp tục' : 'Tham gia cộng đồng nhiếp ảnh';
+  document.getElementById('authSubmit').textContent = isLogin ? 'Đăng Nhập' : 'Tạo Tài Khoản Miễn Phí';
+  document.getElementById('authRegExtra').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('authSwitch').innerHTML = isLogin ? 'Chưa có tài khoản? <a onclick="openAuth(\'register\')">Đăng ký miễn phí</a>' : 'Đã có tài khoản? <a onclick="openAuth(\'login\')">Đăng nhập</a>';
+  document.getElementById('authModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeAuth() { document.getElementById('authModal').classList.remove('open'); document.body.style.overflow=''; }
+function doAuth() { toast('Xác thực thành công! Chào mừng bạn 🎉','success'); closeAuth(); }
+
+// ── UPLOAD ──
+function setPriceType(btn, type) {
+  btn.closest('.price-toggle').querySelectorAll('.pt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('priceField').style.display = type==='premium' ? 'block' : 'none';
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').style.borderColor='';
+  toast('Kéo thả thành công! Vui lòng đăng nhập để upload 📤','success');
+}
+function submitUpload() { toast('Vui lòng đăng nhập để đăng ảnh! 🔐','error'); openAuth('login'); }
+
+// ── THEME ──
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', isDark?'light':'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+  toast(isDark ? '☀️ Đã bật chế độ sáng' : '🌙 Đã bật dark mode','success');
+}
+
+// ── TOAST ──
+function toast(msg, type='success') {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg; el.className = 'toast show '+type;
+  clearTimeout(window._toast);
+  window._toast = setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+const ring = document.getElementById('curRing');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX-6+'px'; cur.style.top = e.clientY-6+'px';
+  ring.style.left = e.clientX-18+'px'; ring.style.top = e.clientY-18+'px';
+});
+document.addEventListener('mousedown', ()=>cur.style.transform='scale(2)');
+document.addEventListener('mouseup', ()=>cur.style.transform='scale(1)');
+
+// ── CLOSE MODAL ON BG CLICK ──
+document.getElementById('photoModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal(); });
+document.getElementById('authModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeAuth(); });
+
+// ── INFINITE SCROLL SIMULATION ──
+let loaded = false;
+const observer = new IntersectionObserver(entries => {
+  if(entries[0].isIntersecting && !loaded) {
+    loaded = true;
+    setTimeout(()=>{ document.getElementById('loadMore').innerHTML='<p style="color:var(--muted);font-size:.85rem">Bạn đã xem hết ảnh 🎉</p>'; }, 1500);
+  }
+});
+observer.observe(document.getElementById('loadMore'));
+
+// ── INIT ──
+renderGallery(document.getElementById('mainGallery'), photos);
+renderSuggest();
+renderCollections();
+renderLeaderboard();
+renderBlog();
+</script>
+</body>
+</html>
